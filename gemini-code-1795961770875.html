@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kèo Cầu Lông Nhóm Mình 🏸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #fff5f8;
+      --pink-soft: #ffe4ee;
+      --pink-main: #ff7aa8;
+      --pink-dark: #e85588;
+      --mint-court: #e6f9f0;
+      --mint-main: #34c788;
+      --mint-dark: #219e68;
+      --yellow-soft: #fff8db;
+      --yellow-main: #f5b727;
+      --red-soft: #ffecec;
+      --red-main: #ff6b6b;
+      --text-main: #4a3540;
+      --text-sub: #8a6d7b;
+      --white: #ffffff;
+      --shadow: 0 10px 25px rgba(255, 122, 168, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    body {
+      background-color: var(--pink-bg);
+      background-image:
+        radial-gradient(#ffd1e2 1.5px, transparent 1.5px),
+        radial-gradient(#c8f3df 1.5px, var(--pink-bg) 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header sân cầu mini */
+    header {
+      background: linear-gradient(135deg, #ff8ab4 0%, #ffaccb 55%, #8ce6be 100%);
+      border-radius: 28px;
+      padding: 26px 24px;
+      color: var(--white);
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--white);
+      margin-bottom: 22px;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 2px dashed rgba(255, 255, 255, 0.65);
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(4px);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.95rem;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(180, 56, 102, 0.25);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.98rem;
+      font-weight: 600;
+      opacity: 0.96;
+    }
+
+    .floating-shuttle {
+      display: inline-block;
+      animation: bounce 2.2s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(12deg); }
+    }
+
+    /* Card chung */
+    .card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--pink-soft);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Khu vực chọn & thêm thành viên */
+    .member-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 2px solid var(--pink-soft);
+      background: var(--pink-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .member-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--pink-main);
+    }
+
+    .member-pill.active {
+      background: linear-gradient(135deg, var(--pink-main), #ff96bb);
+      color: var(--white);
+      border-color: var(--pink-main);
+      box-shadow: 0 5px 14px rgba(255, 122, 168, 0.35);
+    }
+
+    .remove-member {
+      background: rgba(0, 0, 0, 0.12);
+      color: inherit;
+      border: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+      cursor: pointer;
+      margin-left: 2px;
+    }
+
+    .remove-member:hover {
+      background: var(--red-main);
+      color: white;
+    }
+
+    .add-member-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--pink-soft);
+    }
+
+    .add-member-form input {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--pink-soft);
+      outline: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-width: 210px;
+    }
+
+    .add-member-form input:focus {
+      border-color: var(--pink-main);
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pink {
+      background: var(--pink-main);
+      color: var(--white);
+    }
+
+    .btn-pink:hover {
+      background: var(--pink-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-mint {
+      background: var(--mint-court);
+      color: var(--mint-dark);
+      border: 1.5px solid #b5ebd2;
+    }
+
+    .btn-mint:hover {
+      background: #d2f4e4;
+    }
+
+    .btn-soft {
+      background: var(--pink-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--pink-soft);
+    }
+
+    .btn-soft:hover {
+      background: var(--pink-soft);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #faf6f8;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Bảng lịch tuần */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 2px solid var(--pink-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      background: var(--white);
+    }
+
+    th {
+      background: linear-gradient(180deg, #fff0f6 0%, #ffe6f0 100%);
+      color: var(--pink-dark);
+      font-weight: 700;
+      padding: 12px 8px;
+      font-size: 0.94rem;
+      border-bottom: 2px solid var(--pink-soft);
+      border-right: 1px solid var(--pink-soft);
+    }
+
+    th:first-child {
+      width: 145px;
+      background: var(--mint-court);
+      color: var(--mint-dark);
+    }
+
+    td {
+      border-bottom: 1px solid var(--pink-soft);
+      border-right: 1px solid var(--pink-soft);
+      padding: 8px;
+      vertical-align: top;
+    }
+
+    .slot-label {
+      background: #f5fcf9;
+      font-weight: 700;
+      color: var(--mint-dark);
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+
+    .slot-label small {
+      display: block;
+      font-weight: 600;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .cell-box {
+      border-radius: 14px;
+      padding: 8px 6px;
+      min-height: 86px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      border: 2px solid transparent;
+    }
+
+    .cell-box:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .status-free {
+      background: var(--mint-court);
+      border-color: #9fe5c4;
+    }
+
+    .status-maybe {
+      background: var(--yellow-soft);
+      border-color: #f7db88;
+    }
+
+    .status-busy {
+      background: var(--red-soft);
+      border-color: #ffc2c2;
+    }
+
+    .my-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      margin-bottom: 6px;
+    }
+
+    .avatars-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: center;
+    }
+
+    .mini-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .mini-tag.free { color: var(--mint-dark); border: 1px solid #9fe5c4; }
+    .mini-tag.maybe { color: #b88100; border: 1px solid #f7db88; }
+    .mini-tag.busy { color: #d64545; opacity: 0.65; text-decoration: line-through; }
+
+    /* Khu vực Giờ Vàng & Tin nhắn chốt kèo */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .best-slot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--pink-bg);
+      border: 1.5px solid var(--pink-soft);
+      margin-bottom: 10px;
+    }
+
+    .best-slot-item.top-pick {
+      background: linear-gradient(135deg, #e7fbf2 0%, #fff0f6 100%);
+      border: 2px solid var(--mint-main);
+    }
+
+    .badge-hot {
+      background: var(--mint-main);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .msg-box {
+      width: 100%;
+      min-height: 155px;
+      border-radius: 16px;
+      border: 2px solid var(--pink-soft);
+      background: #fffafc;
+      padding: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      resize: vertical;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--text-main);
+      color: white;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-badge">🏸 SÂN CẦU NHÓM MÌNH • CHỐT KÈO SIÊU TỐC</div>
+      <h1>Lịch Đánh Cầu Lông Nhóm Mình <span class="floating-shuttle">🏸</span></h1>
+      <p>Chọn tên của bạn rồi bấm vào từng buổi để đánh dấu Rảnh / Có thể / Bận nhé!</p>
+    </header>
+
+    <!-- Bước 1: Chọn hoặc thêm thành viên -->
+    <section class="card">
+      <div class="section-title">🎀 1. Chọn thành viên đang điền lịch</div>
+      <div class="member-bar" id="memberBar"></div>
+
+      <form class="add-member-form" id="addMemberForm">
+        <input type="text" id="newMemberInput" placeholder="Nhập tên thành viên mới..." maxlength="20" required />
+        <button type="submit" class="btn btn-pink">➕ Thêm thành viên</button>
+      </form>
+    </section>
+
+    <!-- Bước 2: Bảng lịch tuần -->
+    <section class="card">
+      <div class="quick-actions">
+        <div class="section-title" style="margin-bottom:0;">
+          📅 2. Lịch của <span id="currentMemberLabel" style="color:var(--mint-dark); text-decoration:underline;">Chị Khanh</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-mint" onclick="quickFillEvenings()">✨ Rảnh các tối (T2–CN)</button>
+          <button type="button" class="btn btn-mint" onclick="quickFillWeekend()">🌴 Rảnh cuối tuần (T7–CN)</button>
+          <button type="button" class="btn btn-soft" onclick="resetCurrentMember()">🔄 Đặt lại lịch người này</button>
+        </div>
+      </div>
+
+      <div class="legend" style="margin-bottom: 12px;">
+        <span>🟢 Rảnh (Chơi tới bến)</span>
+        <span>🟡 Có thể (Linh động)</span>
+        <span>🔴 Bận (Kẹt lịch rồi)</span>
+        <span style="color:var(--pink-dark);">💡 Mẹo: Bấm liên tiếp vào ô để đổi trạng thái</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Khung giờ</th>
+              <th>Thứ 2</th>
+              <th>Thứ 3</th>
+              <th>Thứ 4</th>
+              <th>Thứ 5</th>
+              <th>Thứ 6</th>
+              <th>Thứ 7</th>
+              <th>Chủ Nhật</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bước 3: Giờ vàng & Tin nhắn gửi nhóm -->
+    <div class="bottom-grid">
+      <section class="card" style="margin-bottom:0;">
+        <div class="section-title">🏆 3. Giờ Vàng Chốt Kèo Đông Đủ Nhất</div>
+        <div id="bestSlotsList"></div>
+      </section>
+
+      <section class="card" style="margin-bottom:0;">
+        <div class="section-title">💌 4. Tin nhắn rủ kèo gửi nhóm chat</div>
+        <textarea class="msg-box" id="inviteMessage" readonly></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-pink" onclick="copyInviteMessage()">📋 Sao chép tin nhắn</button>
+          <button type="button" class="btn btn-soft" onclick="resetAllData()">🗑️ Xóa toàn bộ dữ liệu</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép tin nhắn!</div>
+
+  <script>
+    const STORAGE_KEY = 'badminton_team_schedule_v1';
+
+    const DEFAULT_MEMBERS = [
+      { id: 'khanh', name: 'Chị Khanh', icon: '🌸' },
+      { id: 'vu', name: 'Anh Vũ', icon: '🏸' },
+      { id: 'tam', name: 'Anh Tâm', icon: '⚡' },
+      { id: 'binh', name: 'Anh Bình', icon: '🍀' },
+      { id: 'phuong', name: 'Phương', icon: '🎀' }
+    ];
+
+    const MEMBER_ICONS = ['🐣', '🍓', '🌟', '🐻', '🍑', '🎾', '🌼', '🦋'];
+
+    const DAYS = [
+      { key: 'mon', label: 'Thứ 2' },
+      { key: 'tue', label: 'Thứ 3' },
+      { key: 'wed', label: 'Thứ 4' },
+      { key: 'thu', label: 'Thứ 5' },
+      { key: 'fri', label: 'Thứ 6' },
+      { key: 'sat', label: 'Thứ 7' },
+      { key: 'sun', label: 'Chủ Nhật' }
+    ];
+
+    const SLOTS = [
+      { key: 'morning', label: 'Buổi Sáng', time: '07:00 - 11:00' },
+      { key: 'afternoon', label: 'Buổi Chiều', time: '14:00 - 17:30' },
+      { key: 'evening', label: 'Buổi Tối', time: '18:00 - 21:30' }
+    ];
+
+    // Trạng thái: 'free' | 'maybe' | 'busy'
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.members && parsed.members.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+
+      const initialSchedules = {};
+      DEFAULT_MEMBERS.forEach(m => {
+        initialSchedules[m.id] = createEmptySchedule();
+      });
+
+      return {
+        members: [...DEFAULT_MEMBERS],
+        selectedMemberId: DEFAULT_MEMBERS[0].id,
+        schedules: initialSchedules
+      };
+    }
+
+    function createEmptySchedule() {
+      const sch = {};
+      SLOTS.forEach(s => {
+        DAYS.forEach(d => {
+          // Mặc định buổi tối 'maybe', sáng/chiều 'busy' để dễ bấm
+          sch[`${d.key}_${s.key}`] = s.key === 'evening' ? 'maybe' : 'busy';
+        });
+      });
+      return sch;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderMembers() {
+      const bar = document.getElementById('memberBar');
+      bar.innerHTML = '';
+
+      state.members.forEach(member => {
+        const isActive = member.id === state.selectedMemberId;
+        const btn = document.createElement('div');
+        btn.className = `member-pill ${isActive ? 'active' : ''}`;
+        btn.onclick = () => {
+          state.selectedMemberId = member.id;
+          saveState();
+          renderAll();
+        };
+
+        btn.innerHTML = `<span>${member.icon} ${member.name}</span>`;
+
+        if (state.members.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'remove-member';
+          delBtn.title = `Xóa ${member.name}`;
+          delBtn.textContent = '×';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteMember(member.id);
+          };
+          btn.appendChild(delBtn);
+        }
+
+        bar.appendChild(btn);
+      });
+
+      const current = state.members.find(m => m.id === state.selectedMemberId) || state.members[0];
+      document.getElementById('currentMemberLabel').textContent = `${current.icon} ${current.name}`;
+    }
+
+    function deleteMember(id) {
+      const target = state.members.find(m => m.id === id);
+      if (!confirm(`Bạn muốn xóa "${target.name}" khỏi danh sách?`)) return;
+
+      state.members = state.members.filter(m => m.id !== id);
+      delete state.schedules[id];
+
+      if (state.selectedMemberId === id) {
+        state.selectedMemberId = state.members[0].id;
+      }
+      saveState();
+      renderAll();
+      showToast(`Đã xóa ${target.name}`);
+    }
+
+    document.getElementById('addMemberForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = document.getElementById('newMemberInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const id = 'mem_' + Date.now();
+      const icon = MEMBER_ICONS[state.members.length % MEMBER_ICONS.length];
+
+      state.members.push({ id, name, icon });
+      state.schedules[id] = createEmptySchedule();
+      state.selectedMemberId = id;
+
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast(`Đã thêm ${icon} ${name}!`);
+    });
+
+    function cycleStatus(current) {
+      if (current === 'free') return 'maybe';
+      if (current === 'maybe') return 'busy';
+      return 'free';
+    }
+
+    function statusMeta(status) {
+      if (status === 'free') return { text: '🟢 Rảnh', cls: 'status-free' };
+      if (status === 'maybe') return { text: '🟡 Có thể', cls: 'status-maybe' };
+      return { text: '🔴 Bận', cls: 'status-busy' };
+    }
+
+    function renderSchedule() {
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+
+      const currentSch = state.schedules[state.selectedMemberId] || {};
+
+      SLOTS.forEach(slot => {
+        const tr = document.createElement('tr');
+
+        const labelTd = document.createElement('td');
+        labelTd.className = 'slot-label';
+        labelTd.innerHTML = `${slot.label}<small>${slot.time}</small>`;
+        tr.appendChild(labelTd);
+
+        DAYS.forEach(day => {
+          const cellKey = `${day.key}_${slot.key}`;
+          const mySt = currentSch[cellKey] || 'busy';
+          const meta = statusMeta(mySt);
+
+          const td = document.createElement('td');
+          const box = document.createElement('div');
+          box.className = `cell-box ${meta.cls}`;
+          box.onclick = () => {
+            state.schedules[state.selectedMemberId][cellKey] = cycleStatus(mySt);
+            saveState();
+            renderAll();
+          };
+
+          const myBadge = document.createElement('div');
+          myBadge.className = 'my-status';
+          myBadge.textContent = meta.text;
+          box.appendChild(myBadge);
+
+          const miniList = document.createElement('div');
+          miniList.className = 'avatars-mini';
+
+          state.members.forEach(m => {
+            const st = (state.schedules[m.id] && state.schedules[m.id][cellKey]) || 'busy';
+            const tag = document.createElement('span');
+            tag.className = `mini-tag ${st}`;
+            // Rút gọn tên hiển thị cho gọn ô
+            const shortName = m.name.replace(/^(Chị|Anh)\s+/i, '');
+            tag.textContent = shortName;
+            tag.title = `${m.name}: ${statusMeta(st).text}`;
+            miniList.appendChild(tag);
+          });
+
+          box.appendChild(miniList);
+          td.appendChild(box);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBestSlotsAndMessage() {
+      const results = [];
+      const total = state.members.length;
+
+      DAYS.forEach(day => {
+        SLOTS.forEach(slot => {
+          const key = `${day.key}_${slot.key}`;
+          const freeMembers = [];
+          const maybeMembers = [];
+
+          state.members.forEach(m => {
+            const st = (state.schedules[m.id] && state.schedules[m.id][key]) || 'busy';
+            if (st === 'free') freeMembers.push(m.name);
+            else if (st === 'maybe') maybeMembers.push(m.name);
+          });
+
+          // Điểm ưu tiên: Rảnh = 2 điểm, Có thể = 1 điểm
+          const score = freeMembers.length * 2 + maybeMembers.length;
+          results.push({
+            dayLabel: day.label,
+            slotLabel: slot.label,
+            time: slot.time,
+            freeMembers,
+            maybeMembers,
+            score
+          });
+        });
+      });
+
+      results.sort((a, b) => b.score - a.score || b.freeMembers.length - a.freeMembers.length);
+
+      const top3 = results.slice(0, 3);
+      const listEl = document.getElementById('bestSlotsList');
+      listEl.innerHTML = '';
+
+      top3.forEach((item, idx) => {
+        const isFull = item.freeMembers.length === total && total > 0;
+        const div = document.createElement('div');
+        div.className = `best-slot-item ${idx === 0 && item.freeMembers.length > 0 ? 'top-pick' : ''}`;
+
+        const freeText = item.freeMembers.length ? item.freeMembers.join(', ') : 'Chưa có ai';
+        const maybeText = item.maybeMembers.length ? ` • Có thể: ${item.maybeMembers.join(', ')}` : '';
+
+        div.innerHTML = `
+          <div>
+            ${isFull ? '<span class="badge-hot">🔥 CHỐT KÈO NGAY (Đủ 100%)</span><br>' : ''}
+            <strong>${idx + 1}. ${item.dayLabel} - ${item.slotLabel} (${item.time})</strong>
+            <div style="font-size:0.85rem; color:var(--text-sub); margin-top:3px;">
+              🟢 Rảnh (${item.freeMembers.length}/${total}): <b style="color:var(--mint-dark)">${freeText}</b>${maybeText}
+            </div>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+
+      // Tạo tin nhắn rủ kèo tự động
+      const best = top3[0];
+      const msgBox = document.getElementById('inviteMessage');
+      if (!best || (best.freeMembers.length === 0 && best.maybeMembers.length === 0)) {
+        msgBox.value = '🏸 Cả nhà ơi vào tick lịch rảnh tuần này để tụi mình chốt kèo cầu lông nha!';
+      } else {
+        const lineFree = best.freeMembers.length
+          ? `✅ Chắc chắn đi (${best.freeMembers.length}/${total}): ${best.freeMembers.join(', ')}`
+          : '';
+        const lineMaybe = best.maybeMembers.length
+          ? `🤔 Có thể tham gia: ${best.maybeMembers.join(', ')}`
+          : '';
+
+        msgBox.value =
+`🏸 KÈO CẦU LÔNG TUẦN NÀY ĐÂY CẢ NHÀ ƠI! 🏸
+⏰ Giờ đẹp nhất: ${best.dayLabel} - ${best.slotLabel} (${best.time})
+${lineFree}
+${lineMaybe}
+👉 Mọi người chốt sổ để mình đặt sân nhé! 💖`;
+      }
+    }
+
+    function quickFillEvenings() {
+      const sch = state.schedules[state.selectedMemberId];
+      DAYS.forEach(d => {
+        sch[`${d.key}_evening`] = 'free';
+      });
+      saveState();
+      renderAll();
+      showToast('Đã đánh dấu rảnh tất cả buổi tối!');
+    }
+
+    function quickFillWeekend() {
+      const sch = state.schedules[state.selectedMemberId];
+      ['sat', 'sun'].forEach(d => {
+        SLOTS.forEach(s => {
+          sch[`${d}_${s.key}`] = 'free';
+        });
+      });
+      saveState();
+      renderAll();
+      showToast('Đã đánh dấu rảnh cuối tuần!');
+    }
+
+    function resetCurrentMember() {
+      state.schedules[state.selectedMemberId] = createEmptySchedule();
+      saveState();
+      renderAll();
+      showToast('Đã đặt lại lịch thành viên này!');
+    }
+
+    function copyInviteMessage() {
+      const msgBox = document.getElementById('inviteMessage');
+      msgBox.select();
+      navigator.clipboard.writeText(msgBox.value);
+      showToast('📋 Đã sao chép tin nhắn gửi nhóm!');
+    }
+
+    function resetAllData() {
+      if (!confirm('Xóa toàn bộ lịch đã lưu và đưa về danh sách 5 thành viên ban đầu?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAll();
+      showToast('Đã làm mới toàn bộ dữ liệu!');
+    }
+
+    function renderAll() {
+      renderMembers();
+      renderSchedule();
+      renderBestSlotsAndMessage();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
