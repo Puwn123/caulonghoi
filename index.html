@@ -1151,3 +1151,25 @@
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.setAttribute("href", dataStr);
+      a.setAttribute("download", `lich-cau-long-nhom-${dateStr}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('💾 Đã tải file sao lưu về máy!');
+    }
+
+    function renderAll() {
+      renderMembers();
+      renderSchedule();
+      renderBestSlotsAndMessage();
+      renderLogsAndArchives();
+    }
+
+    renderAll();
+    fetchLatest(false);
+
+    // Tự động kiểm tra cập nhật từ máy người khác mỗi 2.5 giây
+    setInterval(() => fetchLatest(false), 2500);
+  </script>
+</body>
+</html>
