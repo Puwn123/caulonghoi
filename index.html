@@ -98,7 +98,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--text-main);
       padding: 6px 14px;
       border-radius: 999px;
@@ -531,19 +531,19 @@
 <body>
   <div class="container">
     <header>
-      <div class="header-badge">🏸 SÂN CẦU NHÓM MÌNH • ĐỒNG BỘ & SAO LƯU TỰ ĐỘNG</div>
+      <div class="header-badge">🏸 SÂN CẦU NHÓM MÌNH • ĐỒNG BỘ TRỰC TIẾP</div>
       <h1>Lịch Đánh Cầu Lông Nhóm Mình <span class="floating-shuttle">🏸</span></h1>
-      <p>Chọn tên của bạn rồi bấm Rảnh / Bận — Hệ thống tự động lưu lại lịch sử cho cả nhóm!</p>
+      <p>Chọn tên của bạn rồi bấm Rảnh / Bận — Máy của mọi người tự động cập nhật ngay lập tức!</p>
       <div class="sync-bar">
         <span class="dot" id="syncDot"></span>
-        <span id="syncText">Đang kết nối dữ liệu nhóm...</span>
-        <button type="button" onclick="syncFromCloud(true)" style="border:none; background:var(--pink-soft); color:var(--pink-dark); border-radius:999px; padding:2px 9px; font-weight:700; cursor:pointer; font-size:0.78rem;">🔄 Làm mới</button>
+        <span id="syncText">Đang kết nối máy chủ nhóm...</span>
+        <button type="button" onclick="fetchLatest(true)" style="border:none; background:var(--pink-soft); color:var(--pink-dark); border-radius:999px; padding:2px 9px; font-weight:700; cursor:pointer; font-size:0.78rem;">🔄 Làm mới</button>
       </div>
     </header>
 
     <!-- Bước 1: Chọn hoặc thêm thành viên -->
     <section class="card">
-      <div class="section-title">🎀 1. Chọn thành viên đang điền lịch</div>
+      <div class="section-title">🎀 1. Chọn tên của bạn trước khi bấm lịch</div>
       <div class="member-bar" id="memberBar"></div>
 
       <form class="add-member-form" id="addMemberForm">
@@ -569,7 +569,7 @@
       <div class="legend" style="margin-bottom: 12px;">
         <span>🟢 Rảnh (Chơi tới bến)</span>
         <span>🔴 Bận (Kẹt lịch rồi)</span>
-        <span style="color:var(--pink-dark);">💡 Bấm vào từng ô để đổi trạng thái & tự động lưu</span>
+        <span style="color:var(--pink-dark);">💡 Tên màu xanh trong ô là người đã chọn Rảnh</span>
       </div>
 
       <div class="table-wrap">
@@ -608,7 +608,7 @@
       </section>
     </div>
 
-    <!-- Bước 5: Lịch sử thao tác & Chốt tuần mới -->
+    <!-- Bước 5 & 6: Lịch sử thao tác & Chốt tuần mới -->
     <div class="grid-2">
       <section class="card" style="margin-bottom:0;">
         <div class="section-title">🕒 5. Lịch sử từng người nhấn chọn</div>
@@ -618,7 +618,7 @@
       <section class="card" style="margin-bottom:0;">
         <div class="section-title">📦 6. Lưu trữ & Qua tuần mới</div>
         <p style="font-size:0.88rem; color:var(--text-sub); margin-bottom:12px; line-height:1.45;">
-          Khi hết tuần, bấm nút bên dưới để <b>sao lưu lại kết quả tuần này</b> vào kho lưu trữ và làm trống bảng cho tuần mới nhé!
+          Khi hết tuần, bấm nút bên dưới để <b>sao lưu lại kết quả tuần này</b> và làm trống bảng cho tuần mới nhé!
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
           <button type="button" class="btn btn-pink" onclick="archiveAndStartNewWeek()">✨ Lưu tuần này & Qua tuần mới</button>
@@ -632,14 +632,10 @@
   <div class="toast" id="toast">Đã lưu!</div>
 
   <script>
-    // Kho đồng bộ chung cho nhóm qua JSONBlob (không cần đăng ký tài khoản)
-    const ROOM_SLUG = 'keo-cau-long-nhom-phuong-khanh-vu-tam-binh-2026';
-    const CLOUD_API = `https://jsonblob.com/api/jsonBlob`;
-    const LOCAL_KEY = 'badminton_team_v3_cache';
-    const BLOB_ID_KEY = 'badminton_team_v3_blob_id';
-
-    // Mã Blob dùng chung cố định để mọi thiết bị mở link đều vào đúng 1 phòng dữ liệu
-    let sharedBlobId = localStorage.getItem(BLOB_ID_KEY) || '';
+    // Kho lưu trữ chung cố định cho nhóm (CORS mở hoàn toàn, chạy mượt trên GitHub Pages)
+    const KV_BUCKET = 'keo-cau-long-nhom-phuong-khanh-vu-tam-binh-v1';
+    const KV_URL = `https://kvdb.io/A2x9P7mQ4vL8nR3tY6wZ/${KV_BUCKET}`;
+    const LOCAL_KEY = 'badminton_team_realtime_cache_v4';
 
     const DEFAULT_MEMBERS = [
       { id: 'khanh', name: 'Chị Khanh', icon: '🌸' },
@@ -666,7 +662,8 @@
       { key: 'evening', label: '🌙 Buổi Tối' }
     ];
 
-    let selectedMemberId = localStorage.getItem('badminton_selected_member') || DEFAULT_MEMBERS[0].id;
+    let selectedMemberId = localStorage.getItem('badminton_selected_member') || 'phuong';
+    let isSaving = false;
     let state = loadLocalState();
 
     function createEmptySchedules(members) {
@@ -689,7 +686,7 @@
         schedules: createEmptySchedules(members),
         logs: [],
         archives: [],
-        updatedAt: Date.now()
+        updatedAt: 0
       };
     }
 
@@ -715,98 +712,89 @@
       label.textContent = text;
     }
 
-    // Tự động tìm hoặc tạo phòng lưu trữ chung trên mây theo tên nhóm
-    async function ensureSharedBlob() {
-      // Kiểm tra hash trên URL (#room=...) nếu có
-      const hashMatch = window.location.hash.match(/room=([a-zA-Z0-9-]+)/);
-      if (hashMatch && hashMatch[1]) {
-        sharedBlobId = hashMatch[1];
-        localStorage.setItem(BLOB_ID_KEY, sharedBlobId);
-        return sharedBlobId;
-      }
-
-      if (sharedBlobId) {
-        updateShareHash(sharedBlobId);
-        return sharedBlobId;
-      }
-
-      // Tạo phòng dữ liệu chung mới lần đầu
-      const res = await fetch(CLOUD_API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(state)
-      });
-
-      const locationHeader = res.headers.get('Location') || res.headers.get('X-jsonblob');
-      if (locationHeader) {
-        const id = locationHeader.split('/').pop();
-        sharedBlobId = id;
-        localStorage.setItem(BLOB_ID_KEY, id);
-        updateShareHash(id);
-        return id;
-      }
-      throw new Error('Không lấy được mã phòng');
-    }
-
-    function updateShareHash(id) {
-      if (id && !window.location.hash.includes(id)) {
-        history.replaceState(null, '', `#room=${id}`);
-      }
-    }
-
-    async function syncFromCloud(manual = false) {
+    // Tải dữ liệu mới nhất từ máy chủ chung
+    async function fetchLatest(manual = false) {
+      if (isSaving) return;
       try {
-        setSyncStatus('syncing', 'Đang tải dữ liệu mới nhất...');
-        const id = await ensureSharedBlob();
-        const res = await fetch(`${CLOUD_API}/${id}`, {
-          headers: { 'Accept': 'application/json' }
+        if (manual) setSyncStatus('syncing', 'Đang tải lịch mới nhất...');
+        const res = await fetch(`${KV_URL}?t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
         });
-        if (!res.ok) throw new Error('Lỗi tải dữ liệu');
 
-        const cloudData = await res.json();
-        if (cloudData && Array.isArray(cloudData.members) && cloudData.members.length > 0) {
-          cloudData.logs = cloudData.logs || [];
-          cloudData.archives = cloudData.archives || [];
-          state = cloudData;
-          localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-
-          if (!state.members.some(m => m.id === selectedMemberId)) {
-            selectedMemberId = state.members[0].id;
-          }
-          renderAll();
+        if (res.status === 404) {
+          // Chưa có dữ liệu trên server -> đẩy bản khởi tạo lên lần đầu
+          await pushToServer(true);
+          return;
         }
-        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus('ok', `Đã đồng bộ cả nhóm (${nowStr})`);
+
+        if (!res.ok) throw new Error('Lỗi kết nối');
+
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.members) && remote.members.length > 0) {
+          remote.logs = remote.logs || [];
+          remote.archives = remote.archives || [];
+
+          // Cập nhật nếu dữ liệu trên mạng mới hơn hoặc khi bấm làm mới thủ công
+          if (manual || (remote.updatedAt && remote.updatedAt > (state.updatedAt || 0))) {
+            state = remote;
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+            if (!state.members.some(m => m.id === selectedMemberId)) {
+              selectedMemberId = state.members[0].id;
+            }
+            renderAll();
+          }
+        }
+
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus('ok', `Đã đồng bộ trực tiếp (${nowStr})`);
         if (manual) showToast('✅ Đã cập nhật lịch mới nhất của cả nhóm!');
       } catch (err) {
-        setSyncStatus('offline', 'Đang lưu trên máy (Chưa kết nối mạng)');
+        setSyncStatus('offline', 'Mạng yếu - Đang thử kết nối lại...');
       }
     }
 
-    async function saveAndSync() {
+    // Đẩy thay đổi lên máy chủ ngay lập tức để máy người khác thấy liền
+    async function pushToServer(silent = false) {
+      isSaving = true;
       state.updatedAt = Date.now();
       localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
       renderAll();
 
       try {
-        setSyncStatus('syncing', 'Đang sao lưu lên đám mây...');
-        const id = await ensureSharedBlob();
-        const res = await fetch(`${CLOUD_API}/${id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
+        if (!silent) setSyncStatus('syncing', 'Đang gửi lên máy cả nhóm...');
+
+        // Lấy bản mới nhất trước khi ghi để tránh đè mất thao tác người khác vừa bấm cùng lúc
+        try {
+          const checkRes = await fetch(`${KV_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (checkRes.ok) {
+            const latestRemote = await checkRes.json();
+            if (latestRemote && latestRemote.schedules) {
+              // Giữ lịch của các thành viên khác từ server, chỉ cập nhật phần vừa thay đổi
+              state.members.forEach(m => {
+                if (m.id !== selectedMemberId && latestRemote.schedules[m.id]) {
+                  state.schedules[m.id] = latestRemote.schedules[m.id];
+                }
+              });
+            }
+          }
+        } catch (e) {}
+
+        const res = await fetch(KV_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(state)
         });
+
         if (!res.ok) throw new Error('Lỗi lưu');
-        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus('ok', `Đã sao lưu cho cả nhóm (${nowStr})`);
+
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus('ok', `Đã cập nhật cho cả nhóm (${nowStr})`);
       } catch (err) {
-        setSyncStatus('offline', 'Đã lưu tạm trên máy này');
+        setSyncStatus('offline', 'Lỗi mạng - Chưa gửi được lên nhóm');
+        showToast('⚠️ Mạng đang chập chờn, thử bấm lại nhé!');
+      } finally {
+        isSaving = false;
       }
     }
 
@@ -821,7 +809,6 @@
         time: timeStr
       });
 
-      // Giữ tối đa 60 dòng lịch sử gần nhất để nhẹ dữ liệu
       if (state.logs.length > 60) {
         state.logs = state.logs.slice(0, 60);
       }
@@ -831,7 +818,7 @@
       const toast = document.getElementById('toast');
       toast.textContent = text;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2300);
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function getCurrentMember() {
@@ -885,7 +872,7 @@
         localStorage.setItem('badminton_selected_member', selectedMemberId);
       }
       addLog(target.name, 'đã được xóa khỏi danh sách nhóm');
-      saveAndSync();
+      pushToServer();
       showToast(`Đã xóa ${target.name}`);
     }
 
@@ -907,7 +894,7 @@
 
       input.value = '';
       addLog(`${icon} ${name}`, 'đã tham gia bảng lịch');
-      saveAndSync();
+      pushToServer();
       showToast(`Đã thêm ${icon} ${name}!`);
     });
 
@@ -950,7 +937,7 @@
             const statusText = nextStatus === 'free' ? '🟢 Rảnh' : '🔴 Bận';
             addLog(`${current.icon} ${current.name}`, `chọn ${statusText} (${day.label} - ${shortSlot})`);
 
-            saveAndSync();
+            pushToServer();
           };
 
           const myBadge = document.createElement('div');
@@ -1032,10 +1019,10 @@
 
       const best = top3[0];
       const msgBox = document.getElementById('inviteMessage');
-      const shareUrl = window.location.href;
+      const shareUrl = window.location.origin + window.location.pathname;
 
       if (!best || best.freeMembers.length === 0) {
-        msgBox.value = `🏸 Cả nhà ơi vào tick lịch Sáng / Tối tuần này để tụi mình chốt kèo cầu lông nha!\n🔗 Link điền lịch nhóm: ${shareUrl}`;
+        msgBox.value = `🏸 Cả nhà ơi vào tick lịch Sáng / Tối tuần này để tụi mình chốt kèo cầu lông nha!\n🔗 Link điền lịch: ${shareUrl}`;
       } else {
         msgBox.value =
 `🏸 KÈO CẦU LÔNG TUẦN NÀY ĐÂY CẢ NHÀ ƠI! 🏸
@@ -1081,7 +1068,7 @@
         state.schedules[current.id][`${d.key}_evening`] = 'free';
       });
       addLog(`${current.icon} ${current.name}`, 'đánh dấu 🟢 Rảnh tất cả các tối');
-      saveAndSync();
+      pushToServer();
       showToast('Đã đánh dấu rảnh tất cả buổi tối!');
     }
 
@@ -1093,7 +1080,7 @@
         });
       });
       addLog(`${current.icon} ${current.name}`, 'đánh dấu 🟢 Rảnh cuối tuần (T7–CN)');
-      saveAndSync();
+      pushToServer();
       showToast('Đã đánh dấu rảnh cuối tuần!');
     }
 
@@ -1105,7 +1092,7 @@
         });
       });
       addLog(`${current.icon} ${current.name}`, 'đặt lại toàn bộ lịch về Bận');
-      saveAndSync();
+      pushToServer();
       showToast(`Đã đặt lại lịch của ${current.name}!`);
     }
 
@@ -1130,11 +1117,10 @@
         participants: peopleText
       });
 
-      // Làm mới bảng cho tuần mới nhưng giữ nguyên danh sách thành viên & lịch sử
       state.schedules = createEmptySchedules(state.members);
       addLog('✨ Hệ thống', `đã lưu tuần cũ (${dateStr}) và mở bảng tuần mới`);
 
-      saveAndSync();
+      pushToServer();
       showToast('🎉 Đã lưu tuần cũ & làm mới bảng tuần mới!');
     }
 
@@ -1143,21 +1129,21 @@
 
       state.schedules = createEmptySchedules(state.members);
       addLog('🗑️ Hệ thống', 'đã xóa sạch bảng để bắt đầu tuần mới');
-      saveAndSync();
+      pushToServer();
       showToast('Đã làm sạch bảng cho tuần mới!');
     }
 
     function deleteArchive(index) {
       if (!confirm('Xóa bản lưu tuần này?')) return;
       state.archives.splice(index, 1);
-      saveAndSync();
+      pushToServer();
     }
 
     function copyInviteMessage() {
       const msgBox = document.getElementById('inviteMessage');
       msgBox.select();
       navigator.clipboard.writeText(msgBox.value);
-      showToast('📋 Đã sao chép tin nhắn kèm link nhóm!');
+      showToast('📋 Đã sao chép tin nhắn gửi nhóm!');
     }
 
     function downloadBackupFile() {
@@ -1165,26 +1151,3 @@
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.setAttribute("href", dataStr);
-      a.setAttribute("download", `lich-cau-long-nhom-${dateStr}.json`);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast('💾 Đã tải file sao lưu về máy!');
-    }
-
-    function renderAll() {
-      renderMembers();
-      renderSchedule();
-      renderBestSlotsAndMessage();
-      renderLogsAndArchives();
-    }
-
-    // Khởi chạy: hiển thị ngay dữ liệu cache và đồng bộ với đám mây
-    renderAll();
-    syncFromCloud(false);
-
-    // Tự động cập nhật mỗi 20 giây nếu có người khác trong nhóm vừa bấm
-    setInterval(() => syncFromCloud(false), 20000);
-  </script>
-</body>
-</html>
